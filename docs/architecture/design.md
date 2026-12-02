@@ -103,6 +103,7 @@
 | Copy | `⌘C` | Trimmed plain text plus HTML |
 | Copy as Markdown | `⇧⌘C` | |
 | Copy for Logseq | | Markdown as Logseq blocks: one block per paragraph, nested lists, TODO and DONE (`lib/logseq.ts`) |
+| Copy for Slack | | HTML that Slack keeps on paste, plus Slack markup as plain text. Narrow tables line up in a code block, wide ones become a list (`lib/slack.ts`) |
 | Paste | `⌘V` | |
 | Search Web | | Opens the selection in the default browser |
 | Select All | `⌘A` | |

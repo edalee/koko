@@ -105,6 +105,16 @@ describe("toLogseq", () => {
     );
   });
 
+  it("makes a bare URL a link, and leaves links and code alone", () => {
+    expect(toLogseq("See https://github.com/edalee/koko/pull/68.")).toBe(
+      "- See [https://github.com/edalee/koko/pull/68](https://github.com/edalee/koko/pull/68).",
+    );
+    expect(toLogseq("[PR](https://x.io/a), `https://x.io/b` and <https://x.io/c>")).toBe(
+      "- [PR](https://x.io/a), `https://x.io/b` and <https://x.io/c>",
+    );
+    expect(toLogseq("```\ncurl https://x.io/a\n```")).toBe("- ```\n  curl https://x.io/a\n  ```");
+  });
+
   it("gives nothing for an empty selection", () => {
     expect(toLogseq("\n\n")).toBe("");
   });

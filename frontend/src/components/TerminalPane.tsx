@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ReplayBuffer, Resize, Write } from "../../wailsjs/go/main/TerminalManager";
 import { BrowserOpenURL, EventsOn } from "../../wailsjs/runtime/runtime";
 import { toLogseq } from "../lib/logseq";
+import { toSlack } from "../lib/slack";
 import "@xterm/xterm/css/xterm.css";
 
 /**
@@ -120,6 +121,22 @@ export default function TerminalPane({ sessionId, active, onExit, onReload }: Te
     if (!term?.hasSelection() || !serialize) return;
     const html = serialize.serializeAsHTML({ onlySelection: true });
     navigator.clipboard.writeText(toLogseq(htmlToMarkdown(html)));
+  }, []);
+
+  // Slack's message box keeps the HTML's bold, lists and code on paste. The
+  // plain text is Slack markup, for places that take plain text only.
+  const copyForSlack = useCallback(() => {
+    const term = termRef.current;
+    const serialize = serializeRef.current;
+    if (!term?.hasSelection() || !serialize) return;
+    const html = serialize.serializeAsHTML({ onlySelection: true });
+    const slack = toSlack(htmlToMarkdown(html));
+    navigator.clipboard.write([
+      new ClipboardItem({
+        "text/plain": new Blob([slack.text], { type: "text/plain" }),
+        "text/html": new Blob([slack.html], { type: "text/html" }),
+      }),
+    ]);
   }, []);
 
   // Web-search the selection in the OS default browser. BrowserOpenURL hands
@@ -238,6 +255,12 @@ export default function TerminalPane({ sessionId, active, onExit, onReload }: Te
         brightWhite: "#ffffff",
       },
       allowProposedApi: true,
+      // Hyperlinks (OSC 8), as Claude Code and gh print GitHub links. xterm's
+      // default handler uses confirm() and window.open(), which do nothing in
+      // the Wails window. Only http and https links get here.
+      linkHandler: {
+        activate: (_event, uri) => BrowserOpenURL(uri),
+      },
     });
 
     const fit = new FitAddon();
@@ -539,6 +562,10 @@ export default function TerminalPane({ sessionId, active, onExit, onReload }: Te
             copyAsMarkdown();
             setCtxMenu(null);
           }}
+          onCopySlack={() => {
+            copyForSlack();
+            setCtxMenu(null);
+          }}
           onCopyLogseq={() => {
             copyForLogseq();
             setCtxMenu(null);
@@ -589,6 +616,7 @@ interface CtxMenuProps {
   onCopy: () => void;
   onCopyMarkdown: () => void;
   onCopyLogseq: () => void;
+  onCopySlack: () => void;
   onPaste: () => void;
   onSearchWeb: () => void;
   onSelectAll: () => void;
@@ -604,6 +632,7 @@ function ContextMenu({
   onCopy,
   onCopyMarkdown,
   onCopyLogseq,
+  onCopySlack,
   onPaste,
   onSearchWeb,
   onSelectAll,
@@ -621,6 +650,7 @@ function ContextMenu({
     { label: "Copy", shortcut: "⌘C", action: onCopy, disabled: !hasSelection },
     { label: "Copy as Markdown", shortcut: "⇧⌘C", action: onCopyMarkdown, disabled: !hasSelection },
     { label: "Copy for Logseq", action: onCopyLogseq, disabled: !hasSelection },
+    { label: "Copy for Slack", action: onCopySlack, disabled: !hasSelection },
     { label: "Paste", shortcut: "⌘V", action: onPaste },
     // `label` doubles as the React key, so separators need distinct ones.
     { label: "sep-clipboard", action: () => {}, separator: true },

@@ -4,6 +4,15 @@ All notable changes to Koko are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+- **Copy for Slack**: the terminal's right-click menu copies the selection so a paste into Slack keeps its bold, italic, lists, code, quotes and links. A heading becomes a bold line. A table up to 60 characters wide becomes a lined-up code block, and a wider one becomes a list, one row per item (plan 038)
+
+### Changed
+- **Copy for Logseq**: it now shares its parser with Copy for Slack (`lib/blocks.ts`). A bare URL now becomes a link, `[url](url)`. A URL in code stays as it is
+
+### Fixed
+- **Terminal links**: a click on a hyperlink now opens it in the browser. Claude Code and `gh` print GitHub links as hyperlinks (OSC 8), and xterm's own handler for them does nothing in the Koko window. Plain text URLs, such as a Miro link, already opened
+
 ## [0.5.17] - 2026-11-06
 
 ### Added
