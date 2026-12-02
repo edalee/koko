@@ -255,6 +255,12 @@ export default function TerminalPane({ sessionId, active, onExit, onReload }: Te
         brightWhite: "#ffffff",
       },
       allowProposedApi: true,
+      // Hyperlinks (OSC 8), as Claude Code and gh print GitHub links. xterm's
+      // default handler uses confirm() and window.open(), which do nothing in
+      // the Wails window. Only http and https links get here.
+      linkHandler: {
+        activate: (_event, uri) => BrowserOpenURL(uri),
+      },
     });
 
     const fit = new FitAddon();
