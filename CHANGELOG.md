@@ -4,6 +4,8 @@ All notable changes to Koko are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+## [0.5.18] - 2026-12-02
+
 ### Added
 - **Copy for Slack**: the terminal's right-click menu copies the selection so a paste into Slack keeps its bold, italic, lists, code, quotes and links. A heading becomes a bold line. A table up to 60 characters wide becomes a lined-up code block, and a wider one becomes a list, one row per item (plan 038)
 
